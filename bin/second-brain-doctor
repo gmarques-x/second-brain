@@ -1,0 +1,184 @@
+#!/usr/bin/env bash
+# Read-only health check for Second Brain (also invoked by dotfiles doctor.d/).
+set -uo pipefail
+
+SELF="${BASH_SOURCE[0]}"
+if command -v readlink >/dev/null 2>&1; then
+  RESOLVED="$(python3 -B -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$SELF" 2>/dev/null || printf '%s' "$SELF")"
+else
+  RESOLVED="$SELF"
+fi
+REPO="$(cd "$(dirname "$RESOLVED")/.." && pwd)"
+CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}"
+SB_CFG="$CONFIG/second-brain/config"
+SYSTEM_APPS_DIR="${SYSTEM_APPS_DIR:-/Applications}"
+
+if [ -t 1 ]; then
+  B=$'\033[1m' DIM=$'\033[2m' G=$'\033[32m' Y=$'\033[33m' C=$'\033[36m' N=$'\033[0m'
+else
+  B="" DIM="" G="" Y="" C="" N=""
+fi
+
+OK_N=0
+WARN_N=0
+ok()     { OK_N=$((OK_N + 1)); printf '  %s✓%s %s\n' "$G" "$N" "$1"; }
+warn()   { WARN_N=$((WARN_N + 1)); printf '  %s!%s %s\n' "$Y" "$N" "$1"; }
+info()   { printf '  %s·%s %s\n' "$DIM" "$N" "$1"; }
+pretty() { printf '%s' "${1/#"$HOME"/\~}"; }
+
+check_link() {
+  local dest="$1" want="$2" label="${3:-}"
+  [ -n "$label" ] || label="$(pretty "$dest")"
+  if [ -L "$dest" ] && [ "$dest" -ef "$want" ]; then
+    ok "$label"
+  elif [ -L "$dest" ]; then
+    warn "$label points to $(readlink "$dest") (expected $(pretty "$want"))"
+  else
+    warn "$label missing (expected link to $(pretty "$want"))"
+  fi
+}
+
+json_has_key() {
+  local file="$1" keypath="$2"
+  python3 -B - "$file" "$keypath" <<'PY' 2>/dev/null
+import json, sys
+path, kp = sys.argv[1], sys.argv[2]
+try:
+    data = json.load(open(path, encoding="utf-8"))
+except Exception:
+    sys.exit(1)
+cur = data
+for seg in kp.split("."):
+    if not isinstance(cur, dict) or seg not in cur:
+        sys.exit(1)
+    cur = cur[seg]
+sys.exit(0)
+PY
+}
+
+# ---- Vault & Config
+VAULT_DIR=""
+if [ -f "$SB_CFG" ]; then
+  # Parse VAULT_DIR safely without executing arbitrary shell
+  VAULT_DIR="$(python3 -B - "$SB_CFG" "$HOME" <<'PY' 2>/dev/null
+import sys
+cfg, home = sys.argv[1], sys.argv[2]
+for line in open(cfg, encoding="utf-8"):
+    s = line.strip()
+    if s.startswith("VAULT_DIR="):
+        v = s.split("=", 1)[1].strip().strip('"').strip("'")
+        v = v.replace("$HOME", home).replace("${HOME}", home)
+        if v.startswith("~/"):
+            v = home + v[1:]
+        print(v)
+        break
+PY
+)"
+fi
+
+if [ -n "$VAULT_DIR" ]; then
+  ok "config: $(pretty "$SB_CFG") (VAULT_DIR=$(pretty "$VAULT_DIR"))"
+else
+  warn "config missing or VAULT_DIR unset in $(pretty "$SB_CFG")"
+fi
+
+if [ -n "$VAULT_DIR" ] && [ -d "$VAULT_DIR" ]; then
+  ok "vault directory reachable: $(pretty "$VAULT_DIR")"
+  if [ -d "$VAULT_DIR/01-Projects" ] && [ -d "$VAULT_DIR/04-Sessions" ]; then
+    ok "vault PARA folders present"
+  else
+    warn "vault missing 01-Projects/ or 04-Sessions/ (re-run install.sh)"
+  fi
+else
+  warn "vault directory missing or unreachable"
+fi
+
+if [ -n "$VAULT_DIR" ]; then
+  check_link "$REPO/vault" "$VAULT_DIR" "$(pretty "$REPO/vault")"
+fi
+
+check_link "$HOME/.local/bin/second-brain-sync" "$REPO/bin/second-brain-sync.py"
+
+# ---- Obsidian
+if [ -d "$SYSTEM_APPS_DIR/Obsidian.app" ] || [ -d "$HOME/Applications/Obsidian.app" ]; then
+  ok "Obsidian.app installed"
+else
+  warn "Obsidian.app not installed"
+fi
+
+OBS_JSON="$HOME/Library/Application Support/obsidian/obsidian.json"
+if [ -n "$VAULT_DIR" ] && [ -f "$OBS_JSON" ]; then
+  if python3 -B - "$OBS_JSON" "$VAULT_DIR" <<'PY' 2>/dev/null
+import json, os, sys
+data = json.load(open(sys.argv[1], encoding="utf-8"))
+want = os.path.realpath(sys.argv[2])
+for entry in (data.get("vaults") or {}).values():
+    if isinstance(entry, dict) and entry.get("path"):
+        if os.path.realpath(str(entry["path"])) == want:
+            sys.exit(0)
+sys.exit(1)
+PY
+  then
+    ok "vault registered in obsidian.json"
+  else
+    warn "vault not registered in obsidian.json"
+  fi
+else
+  warn "obsidian.json missing or vault not configured"
+fi
+
+# ---- Agent Integrations (checked only for detected agents)
+if [ -d "$HOME/.gemini" ]; then
+  check_link "$HOME/.gemini/config/skills/adr" "$REPO/integrations/skills/adr"
+  check_link "$HOME/.gemini/config/skills/wrap" "$REPO/integrations/skills/wrap"
+  check_link "$HOME/.gemini/config/rules/second-brain.md" "$REPO/integrations/rules/second-brain.md"
+  if json_has_key "$HOME/.gemini/config/mcp_config.json" "mcpServers.second-brain"; then
+    ok "Antigravity MCP server 'second-brain' configured"
+  else
+    warn "Antigravity MCP server 'second-brain' missing in ~/.gemini/config/mcp_config.json"
+  fi
+  if json_has_key "$HOME/.gemini/config/hooks.json" "second-brain-auto"; then
+    ok "Antigravity hook 'second-brain-auto' configured"
+  else
+    warn "Antigravity hook 'second-brain-auto' missing in ~/.gemini/config/hooks.json"
+  fi
+fi
+
+if [ -d "$HOME/.claude" ]; then
+  check_link "$HOME/.claude/skills/adr" "$REPO/integrations/skills/adr"
+  check_link "$HOME/.claude/skills/wrap" "$REPO/integrations/skills/wrap"
+  if [ -f "$HOME/.claude/CLAUDE.md" ] && grep -q '<!-- BEGIN:second-brain -->' "$HOME/.claude/CLAUDE.md"; then
+    ok "Claude Code instructions block in ~/.claude/CLAUDE.md"
+  else
+    warn "Claude Code instructions block missing in ~/.claude/CLAUDE.md"
+  fi
+  if json_has_key "$HOME/.claude.json" "mcpServers.second-brain"; then
+    ok "Claude Code MCP server 'second-brain' configured"
+  else
+    warn "Claude Code MCP server 'second-brain' missing in ~/.claude.json"
+  fi
+fi
+
+if [ -d "$HOME/Library/Application Support/Claude" ]; then
+  if json_has_key "$HOME/Library/Application Support/Claude/claude_desktop_config.json" "mcpServers.second-brain"; then
+    ok "Claude Desktop MCP server 'second-brain' configured"
+  else
+    warn "Claude Desktop MCP server 'second-brain' missing"
+  fi
+fi
+
+if [ -d "$HOME/.codex" ] || [ -d "$HOME/.agents" ]; then
+  check_link "$HOME/.agents/skills/adr" "$REPO/integrations/skills/adr"
+  check_link "$HOME/.agents/skills/wrap" "$REPO/integrations/skills/wrap"
+  if [ -f "$HOME/.codex/AGENTS.md" ] && grep -q '<!-- BEGIN:second-brain -->' "$HOME/.codex/AGENTS.md"; then
+    ok "Codex instructions block in ~/.codex/AGENTS.md"
+  else
+    warn "Codex instructions block missing in ~/.codex/AGENTS.md"
+  fi
+fi
+
+# ---- Dotfiles Bonding Hooks
+check_link "$CONFIG/dotfiles/theme.d/obsidian-theme" "$REPO/bin/obsidian-theme.py"
+check_link "$CONFIG/dotfiles/doctor.d/second-brain" "$REPO/bin/second-brain-doctor"
+
+[ "$WARN_N" -eq 0 ]

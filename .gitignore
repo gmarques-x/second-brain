@@ -1,0 +1,10 @@
+# Local symlink to cloud-mirrored Obsidian vault (NEVER commit personal notes)
+vault
+vault/
+
+# macOS & Python caches
+.DS_Store
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/

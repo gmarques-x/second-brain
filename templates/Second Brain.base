@@ -1,0 +1,72 @@
+filters:
+  and:
+    - file.ext == "md"
+    - '!file.inFolder("01-Projects/_template")'
+    - '!file.inFolder("03-Resources/templates")'
+properties:
+  title:
+    displayName: Title
+  type:
+    displayName: Type
+  status:
+    displayName: Status
+  project:
+    displayName: Project
+  created:
+    displayName: Created
+  updated:
+    displayName: Updated
+  tags:
+    displayName: Tags
+views:
+  - type: cards
+    name: Projects
+    filters:
+      and:
+        - type == "project"
+    order:
+      - file.name
+      - project
+      - status
+      - updated
+      - tags
+  - type: table
+    name: Decisions (ADRs)
+    filters:
+      and:
+        - type == "adr"
+    order:
+      - file.name
+      - project
+      - status
+      - created
+      - tags
+  - type: table
+    name: Sessions
+    filters:
+      and:
+        - type == "session"
+    order:
+      - file.name
+      - project
+      - created
+      - tags
+  - type: cards
+    name: Inbox
+    filters:
+      and:
+        - file.inFolder("00-Inbox")
+    order:
+      - file.name
+      - status
+      - created
+      - tags
+  - type: table
+    name: All Notes
+    order:
+      - file.name
+      - type
+      - project
+      - status
+      - updated
+      - tags
