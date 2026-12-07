@@ -485,7 +485,7 @@ for rel in \
   "Second Brain.base" \
   "01-Projects/_template/overview.md" \
   "01-Projects/_template/decisions.md" \
-  "02-Areas/four-repo-workflow.md" \
+  "02-Areas/three-repo-workflow.md" \
   "03-Resources/templates/session.md" \
   "03-Resources/templates/adr.md"; do
   if [ -f "$REPO/templates/$rel" ]; then

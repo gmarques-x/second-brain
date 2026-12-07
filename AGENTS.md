@@ -13,18 +13,17 @@ Code-only repository for the Obsidian & AI knowledge workflow (`gmarques-x/secon
   - `obsidian-theme.py` — Executable `dotfiles` `theme.d` hook for live Obsidian theming
   - `second-brain-doctor` — Executable `dotfiles` `doctor.d` health check
   - `config-merge.py` — Atomic, non-destructive JSON & Markdown marked-block merger
-- `templates/` — Generic starter templates seeded into an empty vault (never overwrites existing notes), including `AGENTS.md` and `02-Areas/four-repo-workflow.md`
-- `integrations/` — Portable AI agent integrations (`skills/adr`, `skills/wrap`, `rules/second-brain.md`, `hooks/second-brain.json`, `instructions/block.md`) that also teach agents the 4-repo modular ecosystem workflow
+- `templates/` — Generic starter templates seeded into an empty vault (never overwrites existing notes), including `AGENTS.md` and `02-Areas/three-repo-workflow.md`
+- `integrations/` — Portable AI agent integrations (`skills/adr`, `skills/wrap`, `rules/second-brain.md`, `hooks/second-brain.json`, `instructions/block.md`) that also teach agents the 3-repo modular ecosystem workflow
 - `tests/` — Automated unit & sandboxed installer tests
 
-## 4-Repo Modular Ecosystem
+## 3-Repo Modular Ecosystem
 
-`second-brain` is one of 4 independent public repos under `~/Developer/` that auto-bond via `~/.config/dotfiles/{profile,theme.d,doctor.d}`:
+`second-brain` is one of 3 independent public repos under `~/Developer/` that auto-bond via `~/.config/dotfiles/{profile,theme.d,doctor.d}`:
 
-1. **`dotfiles`** — Pure macOS OS/shell/apps/24-theme foundation; writes `~/.config/dotfiles/profile` (`PROFILE`, `CLOUD_PROVIDER`, `CLOUD_ROOT`) and executes `theme.d/*` and `doctor.d/*`. Home = Google Drive Mirror + personal GitHub; Pro = pre-installed OneDrive + single Work GitHub account (collaborator on all 4 repos).
+1. **`dotfiles`** — Pure macOS OS/shell/apps/24-theme foundation; writes `~/.config/dotfiles/profile` (`PROFILE`, `CLOUD_PROVIDER`, `CLOUD_ROOT`) and executes `theme.d/*` and `doctor.d/*`. Home = Google Drive Mirror + personal GitHub; Pro = pre-installed OneDrive + single Work GitHub account (collaborator on all 3 repos).
 2. **`second-brain`** (this repo) — Code-only Obsidian & cross-agent knowledge engine; reads `profile`, links gitignored `vault -> <Cloud>/second-brain`, wires MCP + `/adr`/`/wrap` + hooks, and drops `theme.d/obsidian-theme` & `doctor.d/second-brain`.
 3. **`agent-skills`** — Portable public skills, subagents, global rules, and hooks installed non-destructively alongside `second-brain` (per-skill symlinks, JSON key merges, separate `<!-- BEGIN:* -->` blocks); drops `doctor.d/agent-skills`.
-4. **`lab-vpn`** — Standalone macOS Swift/SwiftUI WireGuard menu bar app + launchd helper; reads `profile`, keeps encrypted `.enc` backups in `<Cloud>/lab-vpn`, and drops `doctor.d/lab-vpn`.
 
 ## Safe Commands
 

@@ -11,7 +11,7 @@ tags:
 
 # Second Brain Dashboard
 
-- **4-Repo Ecosystem & Agent Workflow**: [[02-Areas/four-repo-workflow|4-Repo Workflow Guide]]
+- **3-Repo Ecosystem & Agent Workflow**: [[02-Areas/three-repo-workflow|3-Repo Workflow Guide]]
 - Vault rules & schema: [[AGENTS|AGENTS.md]]
 - Visual map: [[Second Brain Map.canvas|Second Brain Map (Canvas)]]
 - Database views: [[Second Brain.base|Second Brain Database]]
