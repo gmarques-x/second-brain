@@ -100,6 +100,7 @@ assert_symlink_to "$REPO/vault" "$VAULT" "repo vault symlink points to cloud vau
 assert_contains "$FAKE_HOME/.config/second-brain/config" "VAULT_DIR=\"$VAULT\"" "config writes VAULT_DIR"
 assert_contains "$VAULT/Dashboard.md" "DO_NOT_OVERWRITE" "existing Dashboard.md not overwritten"
 assert_exists "$VAULT/AGENTS.md" "missing AGENTS.md seeded from templates"
+assert_exists "$VAULT/02-Areas/four-repo-workflow.md" "missing 02-Areas/four-repo-workflow.md seeded from templates"
 assert_exists "$VAULT/Second Brain.base" "missing Second Brain.base seeded"
 assert_exists "$VAULT/01-Projects/sample-app/overview.md" "scan-developer indexed sample-app"
 assert_symlink_to "$FAKE_HOME/.local/bin/second-brain-sync" "$REPO/bin/second-brain-sync.py" "second-brain-sync linked"

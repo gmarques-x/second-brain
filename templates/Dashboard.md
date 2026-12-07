@@ -11,9 +11,10 @@ tags:
 
 # Second Brain Dashboard
 
+- **4-Repo Ecosystem & Agent Workflow**: [[02-Areas/four-repo-workflow|4-Repo Workflow Guide]]
+- Vault rules & schema: [[AGENTS|AGENTS.md]]
 - Visual map: [[Second Brain Map.canvas|Second Brain Map (Canvas)]]
 - Database views: [[Second Brain.base|Second Brain Database]]
-- Vault rules & schema: [[AGENTS|AGENTS.md]]
 - Graph View: press `⌘G` (nodes are color-coded by PARA folder & `#adr` tag, following `theme`)
 
 ## Capture, Recall & Cloud Sync Architecture
