@@ -1,3 +1,8 @@
 {
-  "showRibbon": false
+  "showRibbon": false,
+  "theme": "obsidian",
+  "accentColor": "#a7c080",
+  "enabledCssSnippets": [
+    "dotfiles-theme"
+  ]
 }

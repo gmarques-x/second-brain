@@ -6,7 +6,50 @@
   "hideUnresolved": false,
   "showOrphans": true,
   "collapse-color-groups": true,
-  "colorGroups": [],
+  "colorGroups": [
+    {
+      "query": "tag:#adr",
+      "color": {
+        "a": 1,
+        "rgb": 15105664
+      }
+    },
+    {
+      "query": "path:01-Projects",
+      "color": {
+        "a": 1,
+        "rgb": 8371123
+      }
+    },
+    {
+      "query": "path:02-Areas",
+      "color": {
+        "a": 1,
+        "rgb": 10993792
+      }
+    },
+    {
+      "query": "path:03-Resources",
+      "color": {
+        "a": 1,
+        "rgb": 8634514
+      }
+    },
+    {
+      "query": "path:04-Sessions",
+      "color": {
+        "a": 1,
+        "rgb": 14064054
+      }
+    },
+    {
+      "query": "path:00-Inbox",
+      "color": {
+        "a": 1,
+        "rgb": 14400639
+      }
+    }
+  ],
   "collapse-display": true,
   "showArrow": false,
   "textFadeMultiplier": 0,
