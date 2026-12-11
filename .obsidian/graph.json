@@ -11,42 +11,42 @@
       "query": "tag:#adr",
       "color": {
         "a": 1,
-        "rgb": 16217742
+        "rgb": 15105664
       }
     },
     {
       "query": "path:01-Projects",
       "color": {
         "a": 1,
-        "rgb": 8037111
+        "rgb": 8371123
       }
     },
     {
       "query": "path:02-Areas",
       "color": {
         "a": 1,
-        "rgb": 10407530
+        "rgb": 10993792
       }
     },
     {
       "query": "path:03-Resources",
       "color": {
         "a": 1,
-        "rgb": 7592650
+        "rgb": 8634514
       }
     },
     {
       "query": "path:04-Sessions",
       "color": {
         "a": 1,
-        "rgb": 12294903
+        "rgb": 14064054
       }
     },
     {
       "query": "path:00-Inbox",
       "color": {
         "a": 1,
-        "rgb": 14724968
+        "rgb": 14400639
       }
     }
   ],

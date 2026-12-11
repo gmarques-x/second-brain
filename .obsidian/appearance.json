@@ -1,7 +1,7 @@
 {
   "showRibbon": false,
   "theme": "obsidian",
-  "accentColor": "#7aa2f7",
+  "accentColor": "#a7c080",
   "enabledCssSnippets": [
     "dotfiles-theme"
   ]
